@@ -53,10 +53,15 @@ object WatchMonitor {
         active.tick(address)
     }
 
-    /** 设置页"测试连接"用：跳过节流，立刻推一次。 */
+    /**
+     * 设置页"测试连接"用：跳过节流，并且**清掉退避**立刻重连。
+     *
+     * 只清读取间隔是不够的：上一次连接失败后 nextAttemptAt 还压在退避里
+     * （最长 3 分钟），点下去什么都不会发生，界面一直停在旧的"操作超时"。
+     */
     fun probe(context: Context) {
         lastTickAt = 0L
-        link?.forceRead()
+        link?.forceReconnect()
         tick(context)
     }
 

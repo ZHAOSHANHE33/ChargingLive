@@ -22,8 +22,8 @@ android {
         minSdk = 36
         targetSdk = 37
         // 每次改完都要动这两个数，否则安装后设置里永远显示上一个版本
-        versionCode = 1_080
-        versionName = "1.8"
+        versionCode = 1_081
+        versionName = "1.8.1"
 
         // 只打 arm64：ColorOS 16/17 的机器（Find X9 Pro / Pad mini）全是 arm64，
         // 留着 armeabi-v7a / x86 只会让包白白变大
