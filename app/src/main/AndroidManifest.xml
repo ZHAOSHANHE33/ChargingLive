@@ -75,15 +75,6 @@
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!--
-            手表监控的兜底唤醒。手机不插电时采样服务只是普通后台服务，
-            可能被 ColorOS 冻掉；这个 15 分钟的周期任务保证低电量提醒不会整段漏掉。
-        -->
-        <service
-            android:name=".watch.WatchJobService"
-            android:exported="false"
-            android:permission="android.permission.BIND_JOB_SERVICE" />
-
-        <!--
             充电期间的自检闹钟。用显式 Intent 触发，所以不受 Android 8.0
             隐式广播限制；进程被冻结时也能把进程叫醒，用来补发汇报。
         -->

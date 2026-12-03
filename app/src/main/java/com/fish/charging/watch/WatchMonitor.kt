@@ -2,36 +2,40 @@ package com.fish.charging.watch
 
 import android.content.Context
 import com.fish.charging.core.AppSettings
-import com.fish.charging.core.PowerBus
 
 /**
- * 手表监控的编排层。
+ * 手表诊断的编排层 —— **只服务于设置页那个手动「测试连接」，不再自动轮询**。
  *
- * 不新开前台服务 —— 现有的 [com.fish.charging.service.PowerSamplerService]
- * 本来就每 10 秒跑一轮 tick（插电时更快），手表借这趟车就够了。
- * 再加一个前台服务只会多一条常驻通知，收益为零。
+ * 为什么砍掉自动读取（1.9）：
  *
- * 代价是：手机采样服务被系统杀掉时手表也一起停。这与现有架构一致
- * （服务是 START_STICKY，通常会被拉回来），不值得为它单独做保活。
+ * 实测 OPPO Watch X3 的系统蓝牙页只显示「已连接」、没有电量百分比，
+ * 说明连系统蓝牙栈自己都没从这个表上读到电池服务。第三方 App 走同一条
+ * 标准 GATT 通道，自然也读不到；实测连接直接超时（错误码 133）—— 链路被
+ * OPPO 健康长期占着，而它自己的数据全在私有加密通道里。
+ *
+ * 即使强行停止 OPPO 健康后能抢到连接，代价也是手表收不到消息提醒、
+ * 健康数据不自动同步。为读一个电量付这个价不值，所以这里只保留一个
+ * **点了才动**的探测入口：以后换表或者 OPPO 固件放开标准服务，随时能验，
+ * 成本为零。
+ *
+ * 由此带来的两个确定性收益：
+ *  - 不再有 60 秒一次的后台 BLE 连接（原来为此还让采样服务常驻不停）
+ *  - 不再有 15 分钟一次的守护 Job（原来的 WatchJobService 已删除）
  */
 object WatchMonitor {
 
     private var link: WatchLink? = null
     private val estimator = WatchEstimator()
 
-    private var lastTickAt = 0L
-
-    /** 上一次是否以流体云形式发过，用来判断"该不该撤"。 */
-    private var promotedLast = false
-
-    fun tick(context: Context) {
+    /**
+     * 手动探测：连一次、读一次，然后就不再主动连。
+     *
+     * 没有重试循环 —— 失败就是失败，结果（含错误码）留在诊断卡上。
+     */
+    fun probe(context: Context) {
         val settings = AppSettings.get(context)
-        if (!settings.watchEnabled) {
-            release(context)
-            return
-        }
 
-        // 地址还没配过就自动挑一只，挑不到就等用户在设置页手动选
+        // 地址还没配过就自动挑一只，挑不到就让用户去设置页手动选
         var address = settings.watchAddress
         if (address.isNullOrBlank()) {
             address = WatchDevices.autoPick(context)
@@ -40,32 +44,18 @@ object WatchMonitor {
         if (address.isNullOrBlank()) {
             WatchState.connection.value = WatchConnection.IDLE
             WatchState.statusText.value = "还没选手表"
+            WatchState.diag.value = emptyList()
             return
         }
 
-        val now = System.currentTimeMillis()
-        if (now - lastTickAt < TICK_MS) return
-        lastTickAt = now
-
         val app = context.applicationContext
-        val active = link ?: WatchLink(app) { soc, atMs -> onReading(app, soc, atMs) }
+        val active = link ?: WatchLink(app) { soc, atMs -> onReading(soc, atMs) }
             .also { link = it }
+        active.forceReconnect()
         active.tick(address)
     }
 
-    /**
-     * 设置页"测试连接"用：跳过节流，并且**清掉退避**立刻重连。
-     *
-     * 只清读取间隔是不够的：上一次连接失败后 nextAttemptAt 还压在退避里
-     * （最长 3 分钟），点下去什么都不会发生，界面一直停在旧的"操作超时"。
-     */
-    fun probe(context: Context) {
-        lastTickAt = 0L
-        link?.forceReconnect()
-        tick(context)
-    }
-
-    private fun onReading(context: Context, soc: Int, atMs: Long) {
+    private fun onReading(soc: Int, atMs: Long) {
         val estimate = estimator.push(atMs, soc)
         WatchState.reading.value = WatchReading(
             soc = soc,
@@ -74,57 +64,24 @@ object WatchMonitor {
             atMs = atMs,
         )
         WatchState.watts.value = estimate.watts
-
-        val settings = AppSettings.get(context)
-        val name = WatchState.deviceName.value
-
-        if (estimate.charging) {
-            // 手机自己在充电时，流体云的位置让给手机 —— 同时升两条，
-            // 系统只会显示后到的那条，用户会以为手机的卡片丢了。
-            val phoneBusy = PowerBus.latest.value?.isPlugged == true
-            val promote = settings.liveUpdateEnabled && !phoneBusy
-            promotedLast = promote
-            WatchNotifier.postCharging(
-                context = context,
-                soc = soc,
-                watts = estimate.watts,
-                deviceName = name,
-                promote = promote,
-            )
-        } else if (promotedLast) {
-            promotedLast = false
-            WatchNotifier.cancelCharging(context)
-        }
-
-        WatchNotifier.maybeLowBattery(
-            context = context,
-            soc = soc,
-            deviceName = name,
-            threshold = settings.watchLowThreshold,
-            enabled = settings.watchLowEnabled,
-        )
     }
 
-    fun release(context: Context) {
+    /** 关掉诊断时把连接整个丢掉，别留一个悬着的 gatt 对象。 */
+    fun release() {
         link?.close()
         link = null
         estimator.reset()
-        promotedLast = false
-        WatchNotifier.cancelCharging(context)
         WatchState.reading.value = null
         WatchState.watts.value = null
-        WatchState.statusText.value = "手表监控已关闭"
+        WatchState.connection.value = WatchConnection.IDLE
+        WatchState.statusText.value = "未开始"
+        WatchState.diag.value = emptyList()
     }
 
-    /** 换了设备或改了设置后调用，强制下一次 tick 立刻重连。 */
+    /** 换了设备后调用，强制下一次探测重建连接。 */
     fun resetLink() {
         link?.close()
         link = null
         estimator.reset()
-        lastTickAt = 0L
-        promotedLast = false
     }
-
-    /** 每 30 秒驱动一次，实际读取间隔由 [WatchLink] 内部控制在 60 秒。 */
-    private const val TICK_MS = 30_000L
 }

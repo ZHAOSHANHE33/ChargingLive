@@ -24,8 +24,6 @@ import com.fish.charging.core.PowerReader
 import com.fish.charging.core.SampleRate
 import com.fish.charging.core.SampleStore
 import com.fish.charging.core.SessionRepository
-import com.fish.charging.watch.WatchMonitor
-import com.fish.charging.watch.WatchNotifier
 
 /**
  * 采样前台服务。
@@ -167,10 +165,6 @@ class PowerSamplerService : Service() {
                 // 通知会永远停在最后一个数字上，看起来就像"通知不刷新"。
                 Log.e(TAG, "本轮采样失败，已跳过", t)
             }
-            // 手表监控借这趟车，不另开前台服务。
-            // 它内部有 30 秒节流，不会跟着 0.5 秒的采样频率把 BLE 跑满。
-            runCatching { WatchMonitor.tick(this@PowerSamplerService) }
-                .onFailure { Log.e(TAG, "手表 tick 失败", it) }
             // 哪怕上面出错，也要把下一次排上
             handler.postDelayed(this, nextInterval.coerceIn(500L, 60_000L))
         }
@@ -182,10 +176,6 @@ class PowerSamplerService : Service() {
         settings = AppSettings.get(this)
         repository = SessionRepository.get(this)
         screenOn = isScreenOn()
-
-        // 手表的两条渠道（充电中 / 低电量）在这里一次建好，
-        // 避免第一次触发时渠道还没建完就把通知丢了
-        runCatching { WatchNotifier.ensureChannels(this) }
 
         ContextCompat.registerReceiver(
             this,

@@ -67,30 +67,15 @@
     <!-- 温度只在超过 40°C 时出现，平时不占位置 -->
     <string name="live_temp_high">%1$s°C 偏高</string>
 
-    <!-- ── 手表 ──────────────────────────────────────────────────────────── -->
-    <string name="watch_channel_live">手表充电</string>
-    <string name="watch_channel_live_desc">手表充电时显示电量与估算功率</string>
-    <string name="watch_channel_low">手表低电量</string>
-    <string name="watch_channel_low_desc">手表电量低于阈值时提醒</string>
-
-    <string name="watch_charging">手表充电中</string>
-    <!-- 功率是反推的，必须带"约"字，不能让人以为是实测值 -->
-    <string name="watch_charging_with_power">手表充电中 约 %1$s W</string>
-    <string name="watch_power_hint">按电量反推 · 3 分钟窗口</string>
-    <string name="watch_low_title">手表电量低</string>
-    <string name="watch_low_body">%1$s 只剩 %2$d%%，该充电了</string>
-    <string name="watch_default_name">你的手表</string>
-
+    <!-- ── 手表（1.9 起只剩手动诊断） ────────────────────────────────────── -->
     <string name="settings_watch">手表</string>
-    <string name="watch_monitor">手表监控</string>
-    <string name="watch_monitor_desc">通过蓝牙读手表电量，充电时显示在流体云</string>
+    <string name="watch_auto_off_title">自动读取已停用</string>
+    <string name="watch_auto_off_desc">OPPO Watch X3 没有开放标准电池服务（系统蓝牙页也读不到电量），第三方 App 走同一条通道同样读不到，连接会被 OPPO 健康独占。这里只保留手动探测：换表或固件放开标准服务后，点一下就能验证。</string>
     <string name="watch_device">已选手表</string>
     <string name="watch_device_none">未选择</string>
-    <string name="watch_low_alert">低电量提醒</string>
-    <string name="watch_low_alert_desc">电量掉到阈值以下时提醒，回升后才会重新触发</string>
-    <string name="watch_low_threshold">提醒阈值</string>
-    <string name="watch_test">测试连接</string>
+    <string name="watch_test">测试连接（点一次才连）</string>
     <string name="watch_diag">手表诊断</string>
-    <string name="watch_diag_desc">这几行决定这条路能不能走通。绿色代表这一项可用。</string>
+    <string name="watch_diag_desc">这几行说明卡在哪一步。绿色代表这一项可用。</string>
+    <string name="watch_diag_tip">错误码 133 = GATT 链路被别的 App 占着（OPPO 健康）；"无回调"同上；错误码 8 = 手表不在范围。出现 "0x180F 没有" 说明固件裁掉了标准电池服务，这条路走不通。</string>
     <string name="watch_no_device">没有找到已配对的设备，请先在系统蓝牙里配对手表</string>
 </resources>

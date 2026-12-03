@@ -42,7 +42,6 @@ import com.fish.charging.ui.SessionsScreen
 import com.fish.charging.ui.SettingsScreen
 import com.fish.charging.ui.theme.ChargingTheme
 import com.fish.charging.watch.WatchDevices
-import com.fish.charging.watch.WatchJobService
 import com.itos.coui.backdrop.couiBackdrop
 import com.itos.coui.backdrop.rememberCouiBackdrop
 import com.itos.coui.navigation.CouiNavigationItem
@@ -168,15 +167,15 @@ class MainActivity : ComponentActivity() {
         ensurePermissions()
         // 插电自启的任务要排一次才会存在（用户装完必然会打开一次 App 授权通知）
         ChargingJobService.schedule(this)
-        // 手表监控的 15 分钟兜底，保证服务被冻住时低电量提醒还能到
-        WatchJobService.schedule(this)
-        // 无条件启动采样服务。
+        // 只在插着电时启动采样：前台服务必须挂通知，
+        // 没充电时启动会闪一下 0.0 W 的通知，正是用户不想看到的。
         //
-        // 手表监控挂在它的 ticker 上，如果只在插电时启动，用户不插手机电就
-        // 永远读不到手表 —— 而那恰恰是最常见的场景（手表在桌上充电，手机在手里）。
-        // 未插电时服务会立刻 goBackground 撤掉通知，不会留下一条 0.0 W 的常驻卡片。
-        PowerSamplerService.start(this)
-        if (!PowerSamplerService.isPlugged(this)) {
+        // 1.9 起恢复这个条件 —— 之前为了手表监控改成无条件启动，而手表那条路
+        // 已经确认走不通（见 WatchMonitor 的注释），没必要再留一个常驻后台服务
+        // 每 10 秒空转耗电。
+        if (PowerSamplerService.isPlugged(this)) {
+            PowerSamplerService.start(this)
+        } else {
             // 上次拔电那一刻进程可能已经被冻结，收尾汇报一直没发出去，现在补上
             reportPending()
         }

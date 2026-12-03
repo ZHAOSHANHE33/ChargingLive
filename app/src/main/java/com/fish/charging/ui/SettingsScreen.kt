@@ -16,7 +16,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,7 +43,6 @@ import com.fish.charging.update.UpdateModel
 import com.fish.charging.update.UpdateState
 import com.fish.charging.watch.WatchConnection
 import com.fish.charging.watch.WatchDevices
-import com.fish.charging.watch.WatchJobService
 import com.fish.charging.watch.WatchMonitor
 import com.fish.charging.watch.WatchState
 import com.itos.coui.layout.CouiPageDefaults
@@ -65,8 +63,6 @@ fun SettingsScreen(
     val context = LocalContext.current
 
     var showDevicePicker by remember { mutableStateOf(false) }
-    var showThresholdEdit by remember { mutableStateOf(false) }
-    var thresholdDraft by remember { mutableStateOf("") }
     var showUpdate by remember { mutableStateOf(false) }
 
     // 单例：下载不能跟着这个页面一起死，切到底栏再回来还得接着下
@@ -110,42 +106,6 @@ fun SettingsScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showDevicePicker = false }) { Text("关闭") }
-            },
-        )
-    }
-
-    if (showThresholdEdit) {
-        AlertDialog(
-            onDismissRequest = { showThresholdEdit = false },
-            title = { Text("低电量阈值") },
-            text = {
-                Column {
-                    OutlinedTextField(
-                        value = thresholdDraft,
-                        onValueChange = { raw ->
-                            thresholdDraft = raw.filter { it.isDigit() }.take(2)
-                        },
-                        singleLine = true,
-                        suffix = { Text("%") },
-                        label = { Text("电量低于此值就提醒") },
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        "可填 1–50，默认 20。同一个低电量周期只提醒一次，" +
-                            "充回阈值以上才会重新武装。",
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                        color = colors.summary,
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    thresholdDraft.toIntOrNull()?.let { settings.setWatchLowThreshold(it) }
-                    showThresholdEdit = false
-                }) { Text("确定") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showThresholdEdit = false }) { Text("取消") }
             },
         )
     }
@@ -258,94 +218,56 @@ fun SettingsScreen(
             }
         }
 
-        // ── 手表 ──────────────────────────────────────────────────────────────
+        // ── 手表（只留手动诊断） ──────────────────────────────────────────────
         item {
             SectionTitle(stringResource(R.string.settings_watch), colors.summary)
         }
 
         item {
             GroupCard {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                    Text(
+                        stringResource(R.string.watch_auto_off_title),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp),
+                        color = colors.title,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        stringResource(R.string.watch_auto_off_desc),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                        color = colors.summary,
+                    )
+                }
+            }
+        }
+
+        item {
+            val deviceName = bonded.firstOrNull { it.second == settings.watchAddress }?.first
+            val status by WatchState.statusText.collectAsStateWithLifecycle()
+            GroupCard {
                 SettingRow(
-                    title = stringResource(R.string.watch_monitor),
-                    subtitle = stringResource(R.string.watch_monitor_desc),
+                    title = stringResource(R.string.watch_device),
+                    subtitle = deviceName ?: stringResource(R.string.watch_device_none),
+                    onClick = { showDevicePicker = true },
                     trailing = {
-                        Switch(
-                            checked = settings.watchEnabled,
-                            onCheckedChange = {
-                                settings.setWatchEnabled(it)
-                                // 开关一改就把连接整个丢掉重建，否则关掉再打开
-                                // 会复用一个状态已经错乱的 gatt 对象
-                                WatchMonitor.resetLink()
-                                if (it) WatchJobService.schedule(context) else WatchJobService.cancel(context)
-                            },
+                        Icon(
+                            painterResource(R.drawable.ic_chevron_right),
+                            contentDescription = null,
+                            tint = colors.summary,
+                            modifier = Modifier.size(18.dp),
                         )
                     },
+                )
+                RowDivider()
+                SettingRow(
+                    title = stringResource(R.string.watch_test),
+                    subtitle = status,
+                    onClick = { WatchMonitor.probe(context) },
                 )
             }
         }
 
-        if (settings.watchEnabled) {
-            item {
-                val deviceName = bonded.firstOrNull { it.second == settings.watchAddress }?.first
-                val status by WatchState.statusText.collectAsStateWithLifecycle()
-                GroupCard {
-                    SettingRow(
-                        title = stringResource(R.string.watch_device),
-                        subtitle = deviceName ?: stringResource(R.string.watch_device_none),
-                        onClick = { showDevicePicker = true },
-                        trailing = {
-                            Icon(
-                                painterResource(R.drawable.ic_chevron_right),
-                                contentDescription = null,
-                                tint = colors.summary,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        },
-                    )
-                    RowDivider()
-                    SettingRow(
-                        title = stringResource(R.string.watch_test),
-                        subtitle = status,
-                        onClick = { WatchMonitor.probe(context) },
-                    )
-                }
-            }
-
-            item {
-                GroupCard {
-                    SettingRow(
-                        title = stringResource(R.string.watch_low_alert),
-                        subtitle = stringResource(R.string.watch_low_alert_desc),
-                        trailing = {
-                            Switch(
-                                checked = settings.watchLowEnabled,
-                                onCheckedChange = { settings.setWatchLowEnabled(it) },
-                            )
-                        },
-                    )
-                    if (settings.watchLowEnabled) {
-                        RowDivider()
-                        SettingRow(
-                            title = stringResource(R.string.watch_low_threshold),
-                            subtitle = "电量 ≤ ${settings.watchLowThreshold}% 时提醒",
-                            onClick = {
-                                thresholdDraft = settings.watchLowThreshold.toString()
-                                showThresholdEdit = true
-                            },
-                            trailing = {
-                                Text(
-                                    "${settings.watchLowThreshold}%",
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            },
-                        )
-                    }
-                }
-            }
-
-            item { WatchDiagnosticsCard(colors.summary) }
-        }
+        item { WatchDiagnosticsCard(colors.summary) }
 
         // ── 外观 ──────────────────────────────────────────────────────────────
         item {
@@ -590,9 +512,7 @@ private fun WatchDiagnosticsCard(summaryColor: androidx.compose.ui.graphics.Colo
             if (conn == WatchConnection.FAILED || diag.isEmpty()) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "连不上时先确认：系统蓝牙里这只表是\"已配对\"状态、" +
-                        "手表戴在手上或放在充电座上（离开范围会断），以及" +
-                        "OPPO 健康 App 没独占连接。",
+                    stringResource(R.string.watch_diag_tip),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                     color = summaryColor,
                 )

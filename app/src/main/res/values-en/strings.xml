@@ -62,28 +62,15 @@
     <string name="live_state_trickle">trickle</string>
     <string name="live_temp_high">%1$s°C high</string>
 
-    <string name="watch_channel_live">Watch charging</string>
-    <string name="watch_channel_live_desc">Watch level and estimated power while charging</string>
-    <string name="watch_channel_low">Watch low battery</string>
-    <string name="watch_channel_low_desc">Alert when the watch drops below the threshold</string>
-
-    <string name="watch_charging">Watch charging</string>
-    <string name="watch_charging_with_power">Watch charging · ~%1$s W</string>
-    <string name="watch_power_hint">Estimated from level · 3 min window</string>
-    <string name="watch_low_title">Watch battery low</string>
-    <string name="watch_low_body">%1$s is at %2$d%, time to charge</string>
-    <string name="watch_default_name">Your watch</string>
-
+    <!-- Watch: manual diagnostics only since 1.9 -->
     <string name="settings_watch">Watch</string>
-    <string name="watch_monitor">Watch monitoring</string>
-    <string name="watch_monitor_desc">Read the watch level over Bluetooth and show it in Fluid Cloud</string>
+    <string name="watch_auto_off_title">Auto reading disabled</string>
+    <string name="watch_auto_off_desc">OPPO Watch X3 does not expose the standard Battery Service (system Bluetooth cannot read the level either). Third-party apps use the same channel and cannot read it; the link is held by OPPO Health. Only a manual probe remains, so a future watch or firmware can still be verified with one tap.</string>
     <string name="watch_device">Paired watch</string>
     <string name="watch_device_none">Not selected</string>
-    <string name="watch_low_alert">Low battery alert</string>
-    <string name="watch_low_alert_desc">Alerts once below the threshold, re-arms after charging</string>
-    <string name="watch_low_threshold">Threshold</string>
-    <string name="watch_test">Test connection</string>
+    <string name="watch_test">Test connection (one tap)</string>
     <string name="watch_diag">Watch diagnostics</string>
-    <string name="watch_diag_desc">These rows decide whether this path works. Green means available.</string>
+    <string name="watch_diag_desc">These rows show which step fails. Green means available.</string>
+    <string name="watch_diag_tip">Status 133 = GATT link held by another app (OPPO Health); "no callback" likewise; status 8 = watch out of range. "0x180F missing" means the firmware removed the Battery Service and this path is closed.</string>
     <string name="watch_no_device">No paired device found. Pair the watch in system Bluetooth first.</string>
 </resources>
