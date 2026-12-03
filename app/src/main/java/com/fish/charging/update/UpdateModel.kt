@@ -290,8 +290,24 @@ class UpdateModel private constructor(private val context: Context) {
     private fun isComplete(file: File, expected: Long): Boolean =
         file.exists() && file.length() > 0 && (expected <= 0 || file.length() == expected)
 
-    private fun Throwable.readable(): String =
-        message?.takeIf { it.isNotBlank() } ?: this::class.java.simpleName
+    /**
+     * 把异常翻译成用户能看懂的一句话。
+     *
+     * `Permission denied` 在 Java 里是句万能话，但这条链路上只有一种可能：
+     * 清单里少了 `INTERNET`。不点破的话，用户会以为是网络差，
+     * 反复点重试也没用。
+     */
+    private fun Throwable.readable(): String {
+        val raw = message?.takeIf { it.isNotBlank() } ?: this::class.java.simpleName
+        return when {
+            raw.contains("Permission denied", ignoreCase = true) ->
+                "当前安装包缺少网络权限（INTERNET），点重试也不会好。需要手动安装一次带网络权限的新版本。"
+            raw.contains("Unable to resolve host", ignoreCase = true) ||
+                raw.contains("UnknownHost", ignoreCase = true) ->
+                "域名解析失败：当前网络连不上 GitHub，换个网络或直接去 Releases 页面下载。"
+            else -> raw
+        }
+    }
 
     companion object {
         private const val CONNECT_TIMEOUT_MS = 15_000

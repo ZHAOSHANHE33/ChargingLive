@@ -39,6 +39,7 @@ import com.fish.charging.core.AppSettings
 import com.fish.charging.core.PowerReader
 import com.fish.charging.core.SamplingMode
 import com.fish.charging.core.SampleRate
+import com.fish.charging.update.AppUpdate
 import com.fish.charging.update.UpdateModel
 import com.fish.charging.update.UpdateState
 import com.fish.charging.watch.WatchConnection
@@ -727,8 +728,7 @@ private fun UpdateDialog(model: UpdateModel, onDismiss: () -> Unit) {
                     )
 
                     is UpdateState.Failed -> Text(
-                        "${s.message}\n\n国内直连 GitHub 有时会超时，多试两次通常就好了；" +
-                            "也可以直接去 Releases 页面手动下载。",
+                        "${s.message}\n\n也可以直接去 Releases 页面手动下载：\n${AppUpdate.releasesPage}",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }

@@ -12,7 +12,7 @@ COUI 17 组件 + Material You 壁纸取色，只支持 Android 16（API 36）及
 | 项目 | 值 |
 |---|---|
 | 包名 | `com.fish.charging` |
-| 当前版本 | 1.8.1（versionCode 1081） |
+| 当前版本 | 1.8.2（versionCode 1082） |
 | compileSdk / minSdk / targetSdk | 37.1 / 36 / 37 |
 | AGP / Kotlin / Gradle | 9.5.2 / 2.4.21 / 9.8.2 |
 | 安装包 | 约 4.2 MB（R8 + 只保留 arm64-v8a） |
