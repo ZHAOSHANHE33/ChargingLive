@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    只暴露 cache/updates 一个目录：下载好的 APK 放在那里，
+    交给系统安装器时需要给它一个 content:// URI。
+    不要把整个 cache 或 files 暴露出去 —— 装包用不到。
+-->
+<paths>
+    <cache-path name="updates" path="updates/" />
+</paths>

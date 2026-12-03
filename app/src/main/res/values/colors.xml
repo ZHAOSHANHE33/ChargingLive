@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 自适应图标底色：贴合角色配色（奶油+橙），抠图边缘的过渡才不会露馅 -->
+    <color name="ic_launcher_background">#FDF1E5</color>
+</resources>

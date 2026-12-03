@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Charging Power</string>
+
+    <string name="home_title">Charging Power</string>
+    <string name="hero_waiting">Waiting for charger</string>
+    <string name="hero_charging">Charging</string>
+    <string name="hero_discharging">Plugged, not charging</string>
+    <string name="hero_full">Fully charged</string>
+
+    <string name="label_peak_screen_off">Peak (screen off)</string>
+    <string name="label_peak_screen_on">Peak (screen on)</string>
+    <string name="label_current">Now</string>
+    <string name="label_temp">Battery temp</string>
+    <string name="label_soc">Level</string>
+    <string name="label_voltage">Voltage</string>
+    <string name="label_curve">Power curve</string>
+    <string name="label_peak_hint">The real peak only happens with the screen off</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_sampling">Sampling</string>
+    <string name="settings_sampling_mode">Sampling mode</string>
+    <string name="settings_sampling_mode_desc">Auto adjusts the rate by battery level</string>
+    <string name="settings_dual_cell">Dual-cell correction</string>
+    <string name="settings_dual_cell_desc">Series dual-cell devices read half power when off</string>
+    <string name="settings_live_update">Fluid Cloud live activity</string>
+    <string name="settings_live_update_desc">Show live wattage on the status bar chip and lock screen</string>
+    <string name="settings_theme">Appearance</string>
+    <string name="settings_theme_mode">Color mode</string>
+    <string name="settings_theme_desc">Monet uses the system wallpaper palette</string>
+    <string name="settings_about">About</string>
+
+    <string name="mode_eco">Eco</string>
+    <string name="mode_auto">Auto</string>
+    <string name="mode_precise">Precise</string>
+
+    <string name="channel_live_name">Charging live activity</string>
+    <string name="channel_live_desc">Live wattage in Fluid Cloud while charging</string>
+
+    <string name="notif_charging">Charging</string>
+    <string name="notif_peak">Screen-off peak %.1f W</string>
+    <string name="notif_settling">Negotiating</string>
+
+    <string name="promoted_permission_hint">Allow live activities for this app in system settings</string>
+    <string name="action_grant">Open settings</string>
+
+    <string name="selfcheck_title">Dual-cell check</string>
+    <string name="selfcheck_body">Current exceeds %1$d A while voltage stays at single-cell level. This may be a series dual-cell device. If the peak looks like half the rated wattage, turn on the correction.</string>
+    <string name="action_enable">Enable</string>
+
+    <string name="summary_title">Charge complete · peak %1$s W</string>
+    <string name="summary_body">%1$d%% → %2$d%% · avg %3$s W · %4$d samples</string>
+    <string name="summary_partial">only %1$d s measured</string>
+
+    <string name="live_elapsed_seconds">Charging %1$d s</string>
+    <string name="live_elapsed_minutes">Charging %1$d min</string>
+    <string name="live_elapsed_hours">Charging %1$d h %2$d min</string>
+    <string name="live_peak">Peak %1$s W</string>
+    <string name="live_eta">full by %1$s</string>
+    <string name="live_state_full_speed">full speed</string>
+    <string name="live_state_reducing">slowing</string>
+    <string name="live_state_trickle">trickle</string>
+    <string name="live_temp_high">%1$s°C high</string>
+
+    <string name="watch_channel_live">Watch charging</string>
+    <string name="watch_channel_live_desc">Watch level and estimated power while charging</string>
+    <string name="watch_channel_low">Watch low battery</string>
+    <string name="watch_channel_low_desc">Alert when the watch drops below the threshold</string>
+
+    <string name="watch_charging">Watch charging</string>
+    <string name="watch_charging_with_power">Watch charging · ~%1$s W</string>
+    <string name="watch_power_hint">Estimated from level · 3 min window</string>
+    <string name="watch_low_title">Watch battery low</string>
+    <string name="watch_low_body">%1$s is at %2$d%, time to charge</string>
+    <string name="watch_default_name">Your watch</string>
+
+    <string name="settings_watch">Watch</string>
+    <string name="watch_monitor">Watch monitoring</string>
+    <string name="watch_monitor_desc">Read the watch level over Bluetooth and show it in Fluid Cloud</string>
+    <string name="watch_device">Paired watch</string>
+    <string name="watch_device_none">Not selected</string>
+    <string name="watch_low_alert">Low battery alert</string>
+    <string name="watch_low_alert_desc">Alerts once below the threshold, re-arms after charging</string>
+    <string name="watch_low_threshold">Threshold</string>
+    <string name="watch_test">Test connection</string>
+    <string name="watch_diag">Watch diagnostics</string>
+    <string name="watch_diag_desc">These rows decide whether this path works. Green means available.</string>
+    <string name="watch_no_device">No paired device found. Pair the watch in system Bluetooth first.</string>
+</resources>

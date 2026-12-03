@@ -1,0 +1,20 @@
+# Gradle / AGP
+.gradle/
+build/
+app/build/
+.kotlin/
+captures/
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# 产物
+*.apk
+*.aab
+*.zip
+
+# 日志
+*.log

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">充电功率</string>
+
+    <string name="home_title">充电功率</string>
+    <string name="hero_waiting">等待连接充电器</string>
+    <string name="hero_charging">正在充电</string>
+    <string name="hero_discharging">已连接，未充电</string>
+    <string name="hero_full">已充满</string>
+
+    <string name="label_peak_screen_off">熄屏峰值</string>
+    <string name="label_peak_screen_on">亮屏峰值</string>
+    <string name="label_current">当前</string>
+    <string name="label_temp">电池温度</string>
+    <string name="label_soc">电量</string>
+    <string name="label_voltage">电压</string>
+    <string name="label_curve">功率曲线</string>
+    <string name="label_peak_hint">峰值只在熄屏时出现</string>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_sampling">采样</string>
+    <string name="settings_sampling_mode">采样模式</string>
+    <string name="settings_sampling_mode_desc">自动模式按电量分段调节采样频率</string>
+    <string name="settings_dual_cell">双电芯修正</string>
+    <string name="settings_dual_cell_desc">串联双电芯机型关闭此项会只显示一半功率</string>
+    <string name="settings_live_update">流体云实时活动</string>
+    <string name="settings_live_update_desc">在状态栏胶囊与锁屏显示实时功率</string>
+    <string name="settings_theme">外观</string>
+    <string name="settings_theme_mode">配色模式</string>
+    <string name="settings_theme_desc">跟随壁纸取色使用系统 Material You 配色</string>
+    <string name="settings_about">关于</string>
+
+    <string name="mode_eco">省电</string>
+    <string name="mode_auto">自动</string>
+    <string name="mode_precise">精准</string>
+
+    <string name="channel_live_name">充电实时活动</string>
+    <string name="channel_live_desc">充电时在流体云显示实时功率</string>
+
+    <string name="notif_charging">充电中</string>
+    <string name="notif_peak">熄屏峰值 %.1f W</string>
+    <string name="notif_settling">正在握手</string>
+
+    <string name="promoted_permission_hint">需要在系统设置中允许本应用的实时活动</string>
+    <string name="action_grant">去设置</string>
+
+    <string name="selfcheck_title">双电芯自检</string>
+    <string name="selfcheck_body">检测到电流超过 %1$d A 而电压仍为单芯水平，这台设备可能是串联双电芯。若峰值明显只有标称的一半，请开启双电芯修正。</string>
+    <string name="action_enable">开启修正</string>
+
+    <string name="summary_title">充电结束 · 峰值 %1$s W</string>
+    <string name="summary_body">%1$d%% → %2$d%% · 平均 %3$s W · %4$d 个采样点</string>
+    <string name="summary_partial">仅测到 %1$d 秒</string>
+
+    <!-- 流体云第二行：只说"充了多久 + 现在多少电"两个会变的值 -->
+    <string name="live_elapsed_seconds">已充 %1$d 秒</string>
+    <string name="live_elapsed_minutes">已充 %1$d 分钟</string>
+    <string name="live_elapsed_hours">已充 %1$d 小时 %2$d 分</string>
+    <!-- 流体云第三行：历史峰值 + 温度。用"最高"而不是"熄屏峰值"，
+         这样不会再和被顶到标题里的当前功率混为一谈 -->
+    <string name="live_peak">最高 %1$s W</string>
+    <string name="live_eta">预计 %1$s 充满</string>
+    <!-- 状态词：由「当前功率 ÷ 本场峰值」实测得出，不依赖电量假设 -->
+    <string name="live_state_full_speed">满速</string>
+    <string name="live_state_reducing">降速中</string>
+    <string name="live_state_trickle">涓流</string>
+    <!-- 温度只在超过 40°C 时出现，平时不占位置 -->
+    <string name="live_temp_high">%1$s°C 偏高</string>
+
+    <!-- ── 手表 ──────────────────────────────────────────────────────────── -->
+    <string name="watch_channel_live">手表充电</string>
+    <string name="watch_channel_live_desc">手表充电时显示电量与估算功率</string>
+    <string name="watch_channel_low">手表低电量</string>
+    <string name="watch_channel_low_desc">手表电量低于阈值时提醒</string>
+
+    <string name="watch_charging">手表充电中</string>
+    <!-- 功率是反推的，必须带"约"字，不能让人以为是实测值 -->
+    <string name="watch_charging_with_power">手表充电中 约 %1$s W</string>
+    <string name="watch_power_hint">按电量反推 · 3 分钟窗口</string>
+    <string name="watch_low_title">手表电量低</string>
+    <string name="watch_low_body">%1$s 只剩 %2$d%%，该充电了</string>
+    <string name="watch_default_name">你的手表</string>
+
+    <string name="settings_watch">手表</string>
+    <string name="watch_monitor">手表监控</string>
+    <string name="watch_monitor_desc">通过蓝牙读手表电量，充电时显示在流体云</string>
+    <string name="watch_device">已选手表</string>
+    <string name="watch_device_none">未选择</string>
+    <string name="watch_low_alert">低电量提醒</string>
+    <string name="watch_low_alert_desc">电量掉到阈值以下时提醒，回升后才会重新触发</string>
+    <string name="watch_low_threshold">提醒阈值</string>
+    <string name="watch_test">测试连接</string>
+    <string name="watch_diag">手表诊断</string>
+    <string name="watch_diag_desc">这几行决定这条路能不能走通。绿色代表这一项可用。</string>
+    <string name="watch_no_device">没有找到已配对的设备，请先在系统蓝牙里配对手表</string>
+</resources>

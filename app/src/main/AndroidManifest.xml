@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 流体云 / Live Update 晋升所需（非运行时权限，缺了只会退化成普通通知） -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!--
+        读手表电量。只需要 CONNECT，不需要 SCAN —— 手表必然是已配对设备，
+        走 getBondedDevices() 就够，少一个权限就少一次用户犹豫。
+    -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- 应用内更新：下载完 APK 后要唤起系统安装器 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application
+        android:name=".ChargingApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ChargingLive">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ChargingLive"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".service.PowerSamplerService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="battery_charging_power_monitor" />
+        </service>
+
+        <!--
+            插电就开工。注意这个接收器实际上收不到广播 —— Android 8.0 起隐式广播
+            不再投递给清单接收器，而 ACTION_POWER_CONNECTED 不在豁免名单里。
+            保留它只是兜底，真正起作用的是下面的 ChargingJobService。
+        -->
+        <receiver
+            android:name=".service.PowerReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 插电时由系统唤醒：用来在进程被杀后重新拉起采样服务 -->
+        <service
+            android:name=".service.ChargingJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!--
+            手表监控的兜底唤醒。手机不插电时采样服务只是普通后台服务，
+            可能被 ColorOS 冻掉；这个 15 分钟的周期任务保证低电量提醒不会整段漏掉。
+        -->
+        <service
+            android:name=".watch.WatchJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!--
+            充电期间的自检闹钟。用显式 Intent 触发，所以不受 Android 8.0
+            隐式广播限制；进程被冻结时也能把进程叫醒，用来补发汇报。
+        -->
+        <receiver
+            android:name=".service.ChargingAlarmReceiver"
+            android:exported="false" />
+
+        <!--
+            应用内更新用：把下载好的 APK 以 content:// 交给系统安装器。
+            Android 7 起不能再直接传 file:// URI，必须走 FileProvider。
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+    </application>
+
+</manifest>

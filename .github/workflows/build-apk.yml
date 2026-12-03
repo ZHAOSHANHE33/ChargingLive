@@ -1,0 +1,126 @@
+name: Build APK
+
+# 每次 push 到 main 就编译并发布 Release：
+# App 内「检查更新」读的就是本仓库的 releases/latest，
+# 所以推完代码等几分钟，就能在手机上直接覆盖安装。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 创建 Release 需要写权限
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # 不能用 android-actions/setup-android，也不能用 runner 自带的 cmdline-tools：
+      # 它们版本偏旧，sdkmanager 的包索引里没有 android-37.1，
+      # 会直接报 "Failed to find package platforms;android-37.1"。
+      # 踩过的坑，别再改回去。
+      - name: Install Android command-line tools
+        run: |
+          set -e
+          SDK_ROOT="$HOME/android-sdk"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          curl -sSLo /tmp/cmdline-tools.zip \
+            "https://dl.google.com/android/repository/commandlinetools-linux-16111833_latest.zip"
+          unzip -q /tmp/cmdline-tools.zip -d "$SDK_ROOT/cmdline-tools"
+          mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('gradle/libs.versions.toml', '**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-
+
+      - name: Install SDK packages
+        run: |
+          set -e
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-37.1" "build-tools;37.0.0"
+
+      - name: Verify toolchain
+        run: |
+          java -version
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms"
+
+      - name: Build release APK
+        run: |
+          set -e
+          chmod +x ./gradlew
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace
+
+      # 解析版本号只能用 sed。之前用过 grep -oP，CI 上 PCRE 支持不稳定，
+      # 解析结果为空会让 tag 变成一个光秃秃的 "v"。
+      - name: Read version name
+        id: ver
+        run: |
+          VERSION=$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+          if [ -z "$VERSION" ]; then
+            echo "::error::无法从 build.gradle.kts 解析 versionName"
+            exit 1
+          fi
+          echo "name=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "==> 本次版本：$VERSION"
+
+      - name: Collect APK
+        run: |
+          set -e
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk \
+             "dist/ChargingLive-${{ steps.ver.outputs.name }}.apk"
+          ls -lh dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ChargingLive-${{ steps.ver.outputs.name }}
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      # 同一版本号重复 push 只会更新同一个 Release 的资产，不会堆出一串重复版本。
+      # 想发新版本就把 build.gradle.kts 里的 versionCode / versionName 一起加一。
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.name }}
+          name: ChargingLive ${{ steps.ver.outputs.name }}
+          body_path: .github/release-notes.md
+          files: dist/*.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Diagnose on failure
+        if: failure()
+        run: |
+          echo "===== 失败诊断 ====="
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME/platforms" 2>/dev/null || echo "platforms 目录不存在"
+          ls -la app/build/outputs/apk/release 2>/dev/null || echo "没有产物"
